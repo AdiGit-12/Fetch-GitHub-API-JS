@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GitHub API User</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    /> -->
+  </head>
+  <body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8">
+      <!-- Header -->
+      <header class="mb-10">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">
+          GitHub Users Directory
+        </h1>
+        <div
+          class="flex flex-col md:flex-row justify-between items-start md:items-center"
+        >
+          <p class="text-gray-600 mb-4 md:mb-0">
+            Showing
+            <span id="userCount" class="font-semibold text-blue-600">0</span>
+            users from GitHub API
+          </p>
+          <div class="flex items-center space-x-4">
+            <div class="bg-white px-4 py-2 rounded-lg shadow-sm border">
+              <span class="text-sm text-gray-500">Sort by:</span>
+              <select
+                id="sortSelect"
+                class="ml-2 bg-transparent border-none focus:outline-none focus:ring-0"
+              >
+                <option value="login">Username</option>
+                <option value="id">ID</option>
+                <option value="type">Type</option>
+              </select>
+            </div>
+            <button
+              id="refreshBtn"
+              class="bg-gray-800 hover:bg-gray-900 text-white px-5 py-2 rounded-lg font-medium flex items-center transition"
+            >
+              <i class="fas fa-sync-alt mr-2"></i> Refresh
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Loading State -->
+      <div id="loading" class="mb-8">
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+        >
+          <!-- Skeleton cards -->
+          <div
+            class="user-card bg-white rounded-lg shadow-sm border border-gray-200 p-5"
+          >
+            <div class="flex items-start mb-4">
+              <div class="skeleton rounded-full h-14 w-14 mr-4"></div>
+              <div class="flex-1">
+                <div class="skeleton h-6 w-32 mb-2"></div>
+                <div class="skeleton h-4 w-20"></div>
+              </div>
+            </div>
+            <div class="skeleton h-20 w-full mb-4 rounded"></div>
+            <div class="skeleton h-8 w-full rounded mb-3"></div>
+            <div class="skeleton h-6 w-24 rounded"></div>
+          </div>
+          <!-- Repeat skeleton cards -->
+          <div
+            class="user-card bg-white rounded-lg shadow-sm border border-gray-200 p-5"
+          >
+            <div class="flex items-start mb-4">
+              <div class="skeleton rounded-full h-14 w-14 mr-4"></div>
+              <div class="flex-1">
+                <div class="skeleton h-6 w-32 mb-2"></div>
+                <div class="skeleton h-4 w-20"></div>
+              </div>
+            </div>
+            <div class="skeleton h-20 w-full mb-4 rounded"></div>
+            <div class="skeleton h-8 w-full rounded mb-3"></div>
+            <div class="skeleton h-6 w-24 rounded"></div>
+          </div>
+          <div
+            class="user-card bg-white rounded-lg shadow-sm border border-gray-200 p-5"
+          >
+            <div class="flex items-start mb-4">
+              <div class="skeleton rounded-full h-14 w-14 mr-4"></div>
+              <div class="flex-1">
+                <div class="skeleton h-6 w-32 mb-2"></div>
+                <div class="skeleton h-4 w-20"></div>
+              </div>
+            </div>
+            <div class="skeleton h-20 w-full mb-4 rounded"></div>
+            <div class="skeleton h-8 w-full rounded mb-3"></div>
+            <div class="skeleton h-6 w-24 rounded"></div>
+          </div>
+          <div
+            class="user-card bg-white rounded-lg shadow-sm border border-gray-200 p-5"
+          >
+            <div class="flex items-start mb-4">
+              <div class="skeleton rounded-full h-14 w-14 mr-4"></div>
+              <div class="flex-1">
+                <div class="skeleton h-6 w-32 mb-2"></div>
+                <div class="skeleton h-4 w-20"></div>
+              </div>
+            </div>
+            <div class="skeleton h-20 w-full mb-4 rounded"></div>
+            <div class="skeleton h-8 w-full rounded mb-3"></div>
+            <div class="skeleton h-6 w-24 rounded"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div
+        id="errorMessage"
+        class="hidden bg-red-50 border-l-4 border-red-500 p-6 rounded-lg mb-8"
+      >
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <i class="fas fa-exclamation-circle text-red-500 text-xl"></i>
+          </div>
+          <div class="ml-4">
+            <h3 class="text-red-800 font-medium">
+              Failed to load GitHub users
+            </h3>
+            <div class="mt-2 text-red-700">
+              <p id="errorText">
+                There was an error fetching GitHub users. Please try again
+                later.
+              </p>
+            </div>
+            <button
+              id="retryBtn"
+              class="mt-3 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded text-sm font-medium"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users Grid -->
+      <div
+        id="usersContainer"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-10"
+      >
+        <!-- User cards will be inserted here by JavaScript -->
+      </div>
+
+      <!-- Footer -->
+      <footer
+        class="mt-12 pt-8 border-t border-gray-200 text-center text-gray-600"
+      >
+        <p>
+          Data fetched from
+          <a
+            href="https://docs.github.com/en/rest"
+            class="text-blue-600 hover:underline font-medium"
+            >GitHub REST API</a
+          >
+        </p>
+        <p class="mt-2 text-sm">
+          This directory displays public GitHub user information for
+          demonstration purposes.
+        </p>
+      </footer>
+    </div>
+    <script src="./script.js"></script>
+  </body>
+</html>
